@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import CharacterCard from "../components/CharacterCard";
+import CharacterCard from "../../components/CharacterCard";
 
 const API = "https://rickandmortyapi.com/api/character";
 const BUDGET_DEPART = 500;

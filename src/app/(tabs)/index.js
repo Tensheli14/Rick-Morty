@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { View, Text, FlatList } from "react-native";
+import { View, Text, FlatList, StyleSheet } from "react-native";
 import { useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import CharacterCard from "../../components/CharacterCard";
@@ -34,6 +34,8 @@ export default function Index() {
         const data = await response.json();
 
         setEquipe(Array.isArray(data) ? data : [data]);
+      }else {
+        setEquipe([]);
       }
     }
 
@@ -41,27 +43,75 @@ export default function Index() {
   }, [])
 );
   return (
-    <View>
-      <ChoixLieu/>
-      <Text>Budget : {budget} Flurbos</Text>
+    <View style={styles.laVue}>
+      <View style={styles.lieu}>
+        <Text style={styles.titre}>Mon lieu</Text>
+        <ChoixLieu />
+      </View>
+      <Text style={styles.budget}>Budget : {budget} Flurbos</Text>
 
-      <Text>Mon équipe : {squad.length} / 3</Text>
+      <Text style={styles.equipe}>Mon équipe : {squad.length} / 3</Text>
 
-      <FlatList 
-        data={equipe}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <CharacterCard
-            name={item.name}
-            image={item.image}
-            cost={20 + item.episode.length * 5}
-            isRecruited={true}
-          />
-        )}
-      />
+      <View style={styles.ligne}>
+          {equipe.map((item) => (
+            <View key={item.id} style={styles.carte}>
+              <CharacterCard
+                name={item.name}
+                image={item.image}
+                cost={20 + item.episode.length * 5}
+                isRecruited={true}
+              />
+            </View>
+          ))}
+        </View>
 
     </View>
   );
 }
 
 
+const styles = StyleSheet.create({
+  laVue: {
+    flex: 1,
+    backgroundColor: "#0B0E17",
+    padding: 6,
+  },
+
+  titre: {
+    color: "#97CE4C",
+    fontSize: 23,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 10,
+  },
+
+  lieu: {
+    backgroundColor: "#1A2035",
+    borderWidth: 1,
+    borderColor: "#2D3748",
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 10,
+  },
+  budget: {
+    color: "#97CE4C",
+    fontWeight: "bold",
+    fontSize: 14,
+  },
+
+  equipe: {
+    color: "#FFFFFF",
+    fontWeight: "bold",
+    fontSize: 14,
+  },
+
+  ligne: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+
+  carte: {
+    width: "32%",
+  },
+});

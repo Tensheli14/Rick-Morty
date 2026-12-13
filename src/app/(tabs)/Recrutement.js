@@ -40,9 +40,15 @@ export default function Index() {
 
     // Déjà dans l'équipe -> on le retire et on rembourse
     if (squad.includes(character.id)) {
-      setSquad(squad.filter((id) => id !== character.id));
-      setBudget(budget + cost);
-      return;
+      const nouvelleSquad = squad.filter((id) => id !== character.id);
+      const nouveauBudget = budget + cost;
+
+      setSquad(nouvelleSquad);
+      setBudget(nouveauBudget);
+
+        AsyncStorage.setItem("squad", JSON.stringify(nouvelleSquad));
+        AsyncStorage.setItem("budget", JSON.stringify(nouveauBudget));
+        return;
     }
 
     // Limite de 3 personnages
@@ -61,9 +67,15 @@ export default function Index() {
     }
 
     // Ajout à l'équipe
-    setSquad([...squad, character.id]);
-    setBudget(budget - cost);
-  }
+    const nouvelleSquad = [...squad, character.id];
+    const nouveauBudget = budget - cost;
+
+    setSquad(nouvelleSquad);
+    setBudget(nouveauBudget);
+
+    AsyncStorage.setItem("squad", JSON.stringify(nouvelleSquad));
+    AsyncStorage.setItem("budget", JSON.stringify(nouveauBudget));
+      }
 
   // Filtrage combiné (nom + espèce + statut)
   const visibles = (characters || []).filter((c) => {
@@ -73,34 +85,17 @@ export default function Index() {
     return matchName && matchSpecies && matchStatus;
   });
 
-
-  // fonction de sauvegarde en local de l'equipe et du budget
-  async function sauvegarderEquipe() {
-  await AsyncStorage.setItem(
-    'squad',
-    JSON.stringify(squad)
-  );
-
-  await AsyncStorage.setItem(
-    'budget',
-    JSON.stringify(budget)
-  );
-}
-
+// recuperation des donnees enregistrer a l'ouverture de la page
 useEffect(() => {
-  sauvegarderEquipe();
-}, [squad, budget]);
+  async function init() {
+    const s = await AsyncStorage.getItem("squad");
+    const b = await AsyncStorage.getItem("budget");
 
-useEffect(() => {
-  async function chargerSauvegarde() {
-    const savedSquad = await AsyncStorage.getItem('squad');
-    const savedBudget = await AsyncStorage.getItem('budget');
-
-    if (savedSquad !== null) setSquad(JSON.parse(savedSquad));
-    if (savedBudget !== null) setBudget(JSON.parse(savedBudget));
+    if (s !== null) setSquad(JSON.parse(s));
+    if (b !== null) setBudget(JSON.parse(b));
   }
 
-  chargerSauvegarde();
+  init();
 }, []);
 
 

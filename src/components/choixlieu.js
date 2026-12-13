@@ -24,9 +24,9 @@ function ChoixLieu() {
     <View>
       {location && (
         <View>
-          <Text>{location.name}</Text>
-          <Text>{location.type}</Text>
-          <Text>{location.dimension}</Text>
+          <Text>nom : {location.name}</Text>
+          <Text>type du lieu : {location.type}</Text>
+          <Text>dimension : {location.dimension}</Text>
           <Text>Difficulté : {location.difficulty}</Text>
         </View>
       )}

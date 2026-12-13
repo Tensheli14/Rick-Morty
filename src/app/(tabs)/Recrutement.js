@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import CharacterCard from "../../components/CharacterCard";
 
@@ -33,14 +34,6 @@ export default function Index() {
     charger();
   }, []);
 
-  if (characters === null) {
-    return (
-      <View style={styles.chargement}>
-        <ActivityIndicator size="large" color="#97CE4C" />
-        <Text style={styles.chargementTexte}>Chargement de la Citadelle...</Text>
-      </View>
-    );
-  }
 
   function toggleRecruit(character) {
     const cost = calculerCout(character);
@@ -73,12 +66,53 @@ export default function Index() {
   }
 
   // Filtrage combiné (nom + espèce + statut)
-  const visibles = characters.filter((c) => {
+  const visibles = (characters || []).filter((c) => {
     const matchName = c.name.toLowerCase().includes(search.toLowerCase());
     const matchSpecies = speciesFilter === "All" || c.species === speciesFilter;
     const matchStatus = statusFilter === "All" || c.status === statusFilter;
     return matchName && matchSpecies && matchStatus;
   });
+
+
+  // fonction de sauvegarde en local de l'equipe et du budget
+  async function sauvegarderEquipe() {
+  await AsyncStorage.setItem(
+    'squad',
+    JSON.stringify(squad)
+  );
+
+  await AsyncStorage.setItem(
+    'budget',
+    JSON.stringify(budget)
+  );
+}
+
+useEffect(() => {
+  sauvegarderEquipe();
+}, [squad, budget]);
+
+useEffect(() => {
+  async function chargerSauvegarde() {
+    const savedSquad = await AsyncStorage.getItem('squad');
+    const savedBudget = await AsyncStorage.getItem('budget');
+
+    if (savedSquad !== null) setSquad(JSON.parse(savedSquad));
+    if (savedBudget !== null) setBudget(JSON.parse(savedBudget));
+  }
+
+  chargerSauvegarde();
+}, []);
+
+
+if (characters === null) {
+    return (
+      <View style={styles.chargement}>
+        <ActivityIndicator size="large" color="#97CE4C" />
+        <Text style={styles.chargementTexte}>Chargement de la Citadelle...</Text>
+      </View>
+    );
+  }
+
 
   return (
     <FlatList

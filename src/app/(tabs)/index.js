@@ -14,7 +14,7 @@ export default function Index() {
   const [equipe, setEquipe] = useState([]);
 
   useFocusEffect( // reload equipe quand on revient sur l'ecran
-  useCallback(() => {
+  useCallback(() => { //memoriqation fonction pour ne pas la recréer à chaque fois
     async function chargerEquipe() {
       // Récupérer les sauvegardes
       const ids = await AsyncStorage.getItem("squad");
@@ -53,17 +53,16 @@ export default function Index() {
       <Text style={styles.equipe}>Mon équipe : {squad.length} / 3</Text>
 
       <View style={styles.ligne}>
-          {equipe.map((item) => (
-            <View key={item.id} style={styles.carte}>
-              <CharacterCard
-                name={item.name}
-                image={item.image}
-                cost={20 + item.episode.length * 5}
-                isRecruited={true}
-              />
-            </View>
-          ))}
-        </View>
+        {equipe.map((item) => (
+          <CharacterCard
+            key={item.id}
+            name={item.name}
+            image={item.image}
+            cost={20 + item.episode.length * 5}
+            isRecruited={true}
+          />
+        ))}
+      </View>
 
     </View>
   );

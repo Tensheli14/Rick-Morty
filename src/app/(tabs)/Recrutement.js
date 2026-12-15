@@ -12,7 +12,7 @@ function calculerCout(character) {
   return 20 + character.episode.length * 5;
 }
 
-export default function Index() {
+export default function Recrutement() {
   const [characters, setCharacters] = useState(null);
 
   // Recherche et filtres
